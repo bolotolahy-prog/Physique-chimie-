@@ -3,14 +3,6 @@
 <head>
 <meta charset="utf-8">
 <title>Mes documents de physique-chimie</title>
-<link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#1f4fd8">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Physique-Chimie">
-<link rel="icon" href="icon-192.png" type="image/png">
-<link rel="apple-touch-icon" href="icon-192.png">
-
 <meta name="claude:search" content="Classeur en ligne pour regrouper ses documents de physique-chimie : cours, exercices, formules, comptes rendus de TP, vidéos et liens, rangés par chapitre. On ajoute un document avec un titre, un chapitre et un lien, un fichier du téléphone ou une note, puis on filtre ou on cherche. Fond en papier quadrillé, sobre, lisible sur téléphone. Comparable à un carnet ou un classeur de révisions.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
@@ -100,6 +92,7 @@ li.doc{background:var(--surface);border:1px solid var(--line);border-radius:10px
 .navcount{color:var(--muted);font-weight:400}
 .ocrbox{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:8px 0 0}
 .ocrbox .note{flex:1}
+.alert{margin:8px 0;padding:10px 12px;border:2px solid var(--danger);border-radius:10px;color:var(--danger);background:var(--surface);font-weight:600}
 </style>
 </head>
 <body>
@@ -113,6 +106,8 @@ li.doc{background:var(--surface);border:1px solid var(--line);border-radius:10px
     <button class="big" type="button" id="btnList">Liste des documents</button>
     <button class="big" type="button" id="btnBackup">Sauvegarde</button>
   </div>
+  <p id="alert" class="alert" role="alert" hidden></p>
+  <div class="ocrbox" id="remind" hidden><p id="remindtext" class="note"></p><button type="button" class="del" id="remindbtn">Sauvegarder</button></div>
   <p id="status" class="note" role="status"></p>
   <div class="ocrbox" id="ocrbox" hidden><p id="ocrstatus" class="note" role="status"></p><button type="button" class="del" id="ocrbtn" hidden></button></div>
 
@@ -525,8 +520,24 @@ else if (typeof exports === 'object')
 <script>
 (function(){
   var KEY='physchim-docs-v1', docs=[], filter='Tous', cfilter='Toutes', editing=null, q='';
-  try{ docs=JSON.parse(localStorage.getItem(KEY)||'[]'); if(!Array.isArray(docs)) docs=[]; docs.forEach(function(d){ if(d.classe==='PES') d.classe='POSE'; if(d.classe==='TES') d.classe='TOSE'; }); }catch(e){ docs=[]; }
-  function save(){ try{ localStorage.setItem(KEY,JSON.stringify(docs)); }catch(e){} }
+  try{ docs=JSON.parse(localStorage.getItem(KEY)||'[]'); if(!Array.isArray(docs)) docs=[]; docs.forEach(function(d){ if(d.classe==='PES') d.classe='POSE'; if(d.classe==='TES') d.classe='TOSE'; }); }catch(e){ docs=[];
+    try{ var raw=localStorage.getItem(KEY); if(raw) localStorage.setItem(KEY+'-secours',raw); }catch(x){}
+    warn('La liste de tes documents n\u2019a pas pu être lue. Restaure ta dernière sauvegarde.'); }
+  function warn(t){ var a=document.getElementById('alert'); a.textContent=t; a.hidden=!t; }
+  function lsGet(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
+  function lsSet(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }
+  function save(){
+    try{ localStorage.setItem(KEY,JSON.stringify(docs)); warn(''); }
+    catch(e){ warn('Attention : ta dernière modification n\u2019est pas enregistrée (mémoire pleine ou bloquée). Fais une sauvegarde avant de fermer.'); }
+    lsSet(KEY+'-modif',String(Date.now())); remind();
+  }
+  function remind(){
+    var last=+lsGet(KEY+'-sauv')||0, mod=+lsGet(KEY+'-modif')||0;
+    var due=docs.length>0 && (!last || (mod>last && Date.now()-last>7*864e5));
+    document.getElementById('remind').hidden=!due;
+    document.getElementById('remindtext').textContent=last?'Ta dernière sauvegarde date de plus de 7 jours.':'Tu n\u2019as pas encore fait de sauvegarde.';
+  }
+  function protect(){ if(navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(function(){}); }
   var $=function(id){return document.getElementById(id)};
   var dbp=null;
   function db(){ if(dbp) return dbp; dbp=new Promise(function(res,rej){ try{ var r=indexedDB.open('physchim-files',2); r.onupgradeneeded=function(){ var d=r.result; if(!d.objectStoreNames.contains('f')) d.createObjectStore('f'); if(!d.objectStoreNames.contains('t')) d.createObjectStore('t'); }; r.onsuccess=function(){res(r.result)}; r.onerror=function(){rej(r.error)}; }catch(e){rej(e)} }); return dbp; }
@@ -832,7 +843,7 @@ else if (typeof exports === 'object')
     var base={chap:$('chap').value.trim(),kind:$('kind').value,classe:$('classe').value,note:$('note').value.trim()};
     function mk(t,u){ var d={id:Date.now()+'-'+Math.random().toString(36).slice(2,7),title:t,url:u||''}; for(var k in base) d[k]=base[k]; return d; }
     function finish(count){
-      save(); ['title','url','note','file','folder'].forEach(function(id){ $(id).value=''; });
+      save(); protect(); ['title','url','note','file','folder'].forEach(function(id){ $(id).value=''; });
       msg.textContent=''; btn.disabled=false; closeSheet(); render();
       var st=$('status'), txt=count>1?count+' documents ajoutés.':'Document ajouté.';
       if(skipped) txt+=' '+skipped+(skipped>1?' fichiers non ajoutés':' fichier non ajouté')+' (format refusé, plus de 100 Mo ou erreur).';
@@ -874,7 +885,7 @@ else if (typeof exports === 'object')
     sheet.hidden=false; $('title').focus();
   }
   function closeSheet(){
-    sheet.hidden=true;
+    sheet.hidden=true; setTimeout(function(){ sync(); },0);
     if(editing){ editing=null; ['title','chap','url','note','classe'].forEach(function(id){ $(id).value=''; }); $('kind').selectedIndex=0; setMode(false); }
   }
   function exportAll(){
@@ -894,6 +905,7 @@ else if (typeof exports === 'object')
       var a=document.createElement('a'); a.href=URL.createObjectURL(blob);
       a.download='sauvegarde-physique-chimie-'+new Date().toISOString().slice(0,10)+'.json';
       document.body.appendChild(a); a.click(); a.remove();
+      lsSet(KEY+'-sauv',String(Date.now())); remind();
       setTimeout(function(){ URL.revokeObjectURL(a.href); },15000);
       bm.textContent='Sauvegarde créée ('+docs.length+(docs.length>1?' documents':' document')+'). Cherche le fichier dans tes téléchargements.';
     }).catch(function(){ bm.textContent='Impossible de créer la sauvegarde.'; });
@@ -946,17 +958,32 @@ else if (typeof exports === 'object')
   $('bClose').onclick=function(){ $('bsheet').hidden=true; };
   $('bsheet').addEventListener('click',function(e){ if(e.target===this) this.hidden=true; });
   $('bExport').onclick=exportAll;
+  $('remindbtn').onclick=function(){ $('btnBackup').onclick(); };
+  remind(); if(docs.length) protect();
   $('bImport').onchange=function(){ var x=this.files[0]; this.value=''; if(x) importAll(x); };
+  var hd=0, skip=false;
+  function depth(){
+    var n=0;
+    if(!view.hidden){ n=1; if($('tools').hidden){ if(cfilter!=='Toutes') n++; if(filter!=='Tous') n++; } }
+    if(!sheet.hidden) n++; if(!$('bsheet').hidden) n++; if($('viewer')) n++;
+    return n;
+  }
+  function sync(){
+    if(skip) return;
+    var n=depth();
+    while(hd<n){ hd++; history.pushState({n:hd},''); }
+    if(n<hd){ var k=hd-n; hd=n; skip=true; history.go(-k); }
+  }
+  window.addEventListener('popstate',function(){
+    if(skip){ skip=false; sync(); return; }
+    if(!hd) return;
+    hd--;
+    if($('viewer')) closeViewer(); else if(!sheet.hidden) closeSheet(); else if(!$('bsheet').hidden) $('bsheet').hidden=true; else if(!view.hidden) back();
+  });
+  document.addEventListener('click',function(){ setTimeout(sync,0); });
+  document.addEventListener('keydown',function(e){ if(e.key==='Escape') setTimeout(sync,0); });
   render(); loadTexts().then(function(){ if(q) render(); indexOld(); });
 })();
-</script>
-<script>
-if('serviceWorker' in navigator){
-  window.addEventListener('load',function(){
-    navigator.serviceWorker.register('sw.js').catch(function(){});
-    if(navigator.storage && navigator.storage.persist){ navigator.storage.persist().catch(function(){}); }
-  });
-}
 </script>
 </body>
 </html>
