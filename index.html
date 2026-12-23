@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <title>Mes documents de physique-chimie</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
 <meta name="claude:search" content="Classeur en ligne pour regrouper ses documents de physique-chimie : cours, exercices, formules, comptes rendus de TP, vidéos et liens, rangés par chapitre. On ajoute un document avec un titre, un chapitre et un lien, un fichier du téléphone ou une note, puis on filtre ou on cherche. Fond en papier quadrillé, sobre, lisible sur téléphone. Comparable à un carnet ou un classeur de révisions.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
@@ -1026,5 +1028,6 @@ else if (typeof exports === 'object')
   render(); loadTexts().then(function(){ if(q) render(); indexOld(); });
 })();
 </script>
+<script>if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function(){});</script>
 </body>
 </html>
