@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <title>Mes documents de physique-chimie</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&display=swap">
+<style>.devise{font-family:'Dancing Script',cursive!important;font-size:1.9rem!important;font-weight:700;line-height:1.35;text-align:center;color:#8a5a12!important;margin:14px 0 22px}@media (prefers-color-scheme:dark){.devise{color:#f2c879!important}}</style>
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="claude:search" content="Classeur en ligne pour regrouper ses documents de physique-chimie : cours, exercices, formules, comptes rendus de TP, vidéos et liens, rangés par chapitre. On ajoute un document avec un titre, un chapitre et un lien, un fichier du téléphone ou une note, puis on filtre ou on cherche. Fond en papier quadrillé, sobre, lisible sur téléphone. Comparable à un carnet ou un classeur de révisions.">
@@ -97,6 +99,9 @@ li.doc{background:var(--surface);border:1px solid var(--line);border-radius:10px
 .alert{margin:8px 0;padding:10px 12px;border:2px solid var(--danger);border-radius:10px;color:var(--danger);background:var(--surface);font-weight:600}
 </style>
 <style>
+.doc .top{flex-wrap:wrap}
+.doc .top .title{flex:1 0 100%;min-width:0;overflow-wrap:anywhere}
+.doc .top .acts{flex-wrap:wrap;gap:8px;margin:6px 0 2px}
 button{border-radius:16px!important;background-image:linear-gradient(180deg,rgba(255,255,255,.35),rgba(255,255,255,0) 50%,rgba(0,0,0,.10))!important;box-shadow:inset 0 2px 1px rgba(255,255,255,.45),inset 0 -3px 4px rgba(0,0,0,.14),0 4px 0 rgba(20,35,70,.22),0 7px 10px rgba(20,35,70,.18)!important;margin-bottom:5px;transition:transform .08s,box-shadow .08s}
 button:active{transform:translateY(3px);box-shadow:inset 0 3px 6px rgba(0,0,0,.25),0 1px 0 rgba(20,35,70,.22)!important}
 </style>
@@ -106,8 +111,8 @@ button:active{transform:translateY(3px);box-shadow:inset 0 3px 6px rgba(0,0,0,.2
 </head>
 <body>
 <main>
-  <h1>Mes documents de physique-chimie</h1>
-  <p class="sub">Un seul endroit pour retrouver tes cours, exercices, formules et vidéos, rangés par chapitre. Ajoute un lien, un fichier de ton téléphone ou une note.</p>
+  <h1>Physique-chimie</h1>
+  <p class="devise">L’avenir appartient à ceux qui se réveillent tôt.</p>
 
   <div class="actions">
     <button class="primary big" type="button" id="btnAdd">+ Ajouter un document</button>
