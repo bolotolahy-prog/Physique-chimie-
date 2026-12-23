@@ -94,6 +94,8 @@ li.doc{background:var(--surface);border:1px solid var(--line);border-radius:10px
 .ocrbox .note{flex:1}
 .alert{margin:8px 0;padding:10px 12px;border:2px solid var(--danger);border-radius:10px;color:var(--danger);background:var(--surface);font-weight:600}
 </style>
+<style>.viewer.full .vbar{display:none}
+.viewer.full .vbody{padding:0}</style>
 </head>
 <body>
 <main>
@@ -747,13 +749,25 @@ else if (typeof exports === 'object')
       if(ocrAgain) scanOcr();
     });
   }
-  function closeViewer(){ var v=document.getElementById('viewer'); if(v) v.remove(); viewUrls.forEach(function(u){ URL.revokeObjectURL(u); }); viewUrls=[]; }
+  function setFull(v,on){
+    v.classList.toggle('full',on);
+    if(on){ if(v.requestFullscreen) v.requestFullscreen().catch(function(){}); }
+    else if(document.fullscreenElement) document.exitFullscreen().catch(function(){});
+  }
+  document.addEventListener('fullscreenchange',function(){
+    var v=document.getElementById('viewer');
+    if(!document.fullscreenElement && v && v.classList.contains('full')){ v.classList.remove('full'); sync(); }
+  });
+  function closeViewer(){ if(document.fullscreenElement) document.exitFullscreen().catch(function(){}); var v=document.getElementById('viewer'); if(v) v.remove(); viewUrls.forEach(function(u){ URL.revokeObjectURL(u); }); viewUrls=[]; }
   function openFile(d,page,term){
     closeViewer();
     var v=el('div','viewer'); v.id='viewer';
     var bar=el('div','vbar'); bar.appendChild(el('strong',null,d.fileName+(page?' (page '+page+')':'')));
-    var x=el('button',null,'Fermer'); x.type='button'; x.onclick=closeViewer; bar.appendChild(x); v.appendChild(bar);
+    var x=el('button',null,'Fermer'); x.type='button'; x.onclick=closeViewer;
+    var readable=isPdfDoc(d)||isImg(d), fb=el('button',null,'Plein écran'); fb.type='button'; fb.onclick=function(){ setFull(v,true); };
+    if(readable) bar.appendChild(fb); bar.appendChild(x); v.appendChild(bar);
     var body=el('div','vbody'); v.appendChild(body); document.body.appendChild(v);
+    if(readable) setFull(v,true);
     getFile(d.id).then(function(rec){
       if(!rec){ body.textContent='Ce fichier est introuvable sur cet appareil.'; return; }
       var t=rec.type||(isPdfDoc(d)?'application/pdf':(isImg(d)?'image/jpeg':''));
@@ -987,7 +1001,7 @@ else if (typeof exports === 'object')
   function depth(){
     var n=0;
     if(!view.hidden){ n=1; if($('tools').hidden){ if(cfilter!=='Toutes') n++; if(filter!=='Tous') n++; } }
-    if(!sheet.hidden) n++; if(!$('bsheet').hidden) n++; if($('viewer')) n++;
+    if(!sheet.hidden) n++; if(!$('bsheet').hidden) n++; if($('viewer')) n+=$('viewer').classList.contains('full')?2:1;
     return n;
   }
   function sync(){
@@ -1000,7 +1014,7 @@ else if (typeof exports === 'object')
     if(skip){ skip=false; sync(); return; }
     if(!hd) return;
     hd--;
-    if($('viewer')) closeViewer(); else if(!sheet.hidden) closeSheet(); else if(!$('bsheet').hidden) $('bsheet').hidden=true; else if(!view.hidden) back();
+    if($('viewer') && $('viewer').classList.contains('full')) setFull($('viewer'),false); else if($('viewer')) closeViewer(); else if(!sheet.hidden) closeSheet(); else if(!$('bsheet').hidden) $('bsheet').hidden=true; else if(!view.hidden) back();
   });
   document.addEventListener('click',function(){ setTimeout(sync,0); });
   document.addEventListener('keydown',function(e){ if(e.key==='Escape') setTimeout(sync,0); });
