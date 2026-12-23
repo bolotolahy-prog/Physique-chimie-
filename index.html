@@ -142,6 +142,9 @@ li.doc{background:var(--surface);border:1px solid var(--line);border-radius:10px
       <label>Lien (facultatif)
         <input id="url" type="url" inputmode="url" placeholder="https://…">
       </label>
+      <label class="editonly" hidden>Remplacer le fichier joint (facultatif)
+        <input id="newfile" type="file" accept=".pdf,image/*,.doc,.docx,.txt">
+      </label>
       <label class="addonly">Fichiers de ce téléphone (facultatif)
         <input id="file" type="file" multiple accept=".pdf,image/*,.doc,.docx,.txt">
       </label>
@@ -830,7 +833,19 @@ else if (typeof exports === 'object')
     if(editing){
       var nt2=$('title').value.trim(); if(!nt2){ msg.textContent='Écris un titre.'; return; }
       editing.title=nt2; editing.chap=$('chap').value.trim(); editing.kind=$('kind').value; editing.classe=$('classe').value; editing.url=$('url').value.trim(); editing.note=$('note').value.trim();
-      save(); closeSheet(); render(); return;
+      var nf=$('newfile').files[0], d0=editing;
+      if(!nf){ save(); closeSheet(); render(); return; }
+      if(!/\.(pdf|jpe?g|png|webp|gif|docx?|txt)$/i.test(nf.name) || nf.size>MAXBYTES){ msg.textContent='Ce fichier n’est pas accepté (PDF, images, Word, texte ; 100 Mo maximum).'; return; }
+      var isP=nf.type==='application/pdf'||/\.pdf$/i.test(nf.name), ft=nf.type||(isP?'application/pdf':''), nr={blob:nf.slice(0,nf.size,ft),type:ft};
+      btn.disabled=true; msg.textContent='Remplacement du fichier…';
+      putFile(d0.id,nr).then(function(){
+        d0.fileName=nf.name; delete texts[d0.id];
+        return db().then(function(x){ x.transaction('t','readwrite').objectStore('t').delete(d0.id); }).then(function(){
+          if(isP) return extractText(nr).then(function(tx){ setText(d0.id,tx); saveText(d0.id); },function(){});
+        });
+      }).then(function(){ btn.disabled=false; msg.textContent=''; save(); closeSheet(); render(); setTimeout(scanOcr,300); })
+      .catch(function(){ btn.disabled=false; msg.textContent='Impossible de remplacer le fichier sur cet appareil.'; });
+      return;
     }
     var all=[].slice.call($('file').files).concat([].slice.call($('folder').files));
     var OK=/\.(pdf|jpe?g|png|webp|gif|docx?|txt)$/i, files=[], skipped=0;
@@ -874,6 +889,7 @@ else if (typeof exports === 'object')
   var sheet=$('sheet'), tools=$('tools');
   function setMode(edit){
     [].forEach.call(document.querySelectorAll('.addonly'),function(n){ n.hidden=edit; });
+    [].forEach.call(document.querySelectorAll('.editonly'),function(n){ n.hidden=!edit; }); $('newfile').value='';
     $('sheettitle').textContent=edit?'Modifier le document':'Ajouter un document';
     $('add').textContent=edit?'Enregistrer les modifications':'Ajouter le document';
     $('tlabel').textContent=edit?'Titre':'Titre (facultatif si tu ajoutes des fichiers)';
