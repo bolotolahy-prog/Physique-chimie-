@@ -572,22 +572,28 @@ else if (typeof exports === 'object')
       return pdf.getPage(1).then(function(p1){
         body.textContent=''; var wrap=el('div','pages'); body.appendChild(wrap);
         var v1=p1.getViewport({scale:1}), n=Math.min(pdf.numPages,MAXPAGES), holders=[], busy={}, scrolled=false;
-        var w=Math.max(280,Math.min(body.clientWidth-24,900)), dpr=window.devicePixelRatio||1;
+        var w=Math.max(280,Math.min(body.clientWidth-24,900)), dpr=Math.max(window.devicePixelRatio||1,2);
         function draw(h){
-          var num=+h.getAttribute('data-n'); if(h.firstChild||busy[num]) return; busy[num]=1;
+          var num=+h.getAttribute('data-n'); if(h.firstChild||busy[num]) return; busy[num]=1; h._w=w;
           pdf.getPage(num).then(function(pg){
             var v0=pg.getViewport({scale:1}), v=pg.getViewport({scale:w/v0.width*dpr});
             var c=document.createElement('canvas'); c.width=v.width; c.height=v.height;
             return pg.render({canvasContext:c.getContext('2d'),viewport:v}).promise.then(function(){ return pg.getTextContent(); }).then(function(tc){
               if(nt) highlight(c,tc,v,lib,nt,docId,num);
-              if(!h._vis) return;
+              if(!h._vis || h._w!==w) return;
               h.style.aspectRatio=v0.width+' / '+v0.height; h.textContent=''; h.appendChild(c);
               if(num===page && !scrolled){ scrolled=true; h.scrollIntoView({block:'start'}); }
             });
-          }).catch(function(){}).then(function(){ busy[num]=0; });
+          }).catch(function(){}).then(function(){ busy[num]=0; if(h._vis && !h.firstChild && h._w!==w) draw(h); });
         }
         function undraw(h){ var c=h.firstChild; if(c){ c.width=0; c.height=0; h.textContent=''; } }
         var io=new IntersectionObserver(function(es){ es.forEach(function(e){ e.target._vis=e.isIntersecting; if(e.isIntersecting) draw(e.target); else undraw(e.target); }); },{root:body,rootMargin:'800px 0px'});
+        function resize(){
+          if(!wrap.isConnected){ window.removeEventListener('resize',resize); return; }
+          var nw=Math.max(280,Math.min(body.clientWidth-24,900)); if(nw===w) return; w=nw;
+          holders.forEach(function(h){ undraw(h); if(h._vis) draw(h); });
+        }
+        window.addEventListener('resize',resize);
         for(var k=1;k<=n;k++){ var h=el('div','pg'); h.setAttribute('data-n',k); h.style.aspectRatio=v1.width+' / '+v1.height; wrap.appendChild(h); holders.push(h); io.observe(h); }
         if(page>=1 && page<=n) holders[page-1].scrollIntoView({block:'start'});
         if(pdf.numPages>n) wrap.appendChild(el('p','note','Seules les '+n+' premi\u00e8res pages sont affich\u00e9es.'));
