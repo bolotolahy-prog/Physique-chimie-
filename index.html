@@ -793,9 +793,9 @@ else if (typeof exports === 'object')
     var bar=el('div','vbar'); bar.appendChild(el('strong',null,d.fileName+(page?' (page '+page+')':'')));
     var x=el('button',null,'Fermer'); x.type='button'; x.onclick=closeViewer;
     var readable=isPdfDoc(d)||isImg(d), fb=el('button',null,'Plein écran'); fb.type='button'; fb.onclick=function(){ setFull(v,true); };
-    if(readable) bar.appendChild(fb); if(isPdfDoc(d)){ var ax=el('button',null,'Lire avec Adobe ou autre'); ax.type='button'; ax.onclick=function(){ readWith(d,true); }; bar.appendChild(ax); } bar.appendChild(x); v.appendChild(bar);
+    if(readable) bar.appendChild(fb); bar.appendChild(x); v.appendChild(bar);
     var body=el('div','vbody'); v.appendChild(body); document.body.appendChild(v);
-    if(readable && !isPdfDoc(d)) setFull(v,true);
+    if(readable) setFull(v,true);
     getFile(d.id).then(function(rec){
       if(!rec){ body.textContent='Ce fichier est introuvable sur cet appareil.'; return; }
       var t=rec.type||(isPdfDoc(d)?'application/pdf':(isImg(d)?'image/jpeg':''));
@@ -883,7 +883,6 @@ else if (typeof exports === 'object')
         rv.onclick=function(){ d.revoir=!d.revoir; save(); render(); }; acts.appendChild(rv); acts.appendChild(ed); acts.appendChild(del); top.appendChild(t); top.appendChild(acts); li.appendChild(top);
         li.appendChild(el('div','kind',(d.classe?d.classe+' · ':'')+d.kind+(d.fileName?' (fichier : '+d.fileName+')':'')));
         if(d.fileName){ var ob=el('button','openfile','Ouvrir le fichier'); ob.type='button'; ob.onclick=function(){openFile(d)}; li.appendChild(ob); }
-        if(isPdfDoc(d)){ var av=el('button','openfile','Lire avec Adobe ou autre'); av.type='button'; av.onclick=function(){ readWith(d,true); }; li.appendChild(av); }
         if(d.note) li.appendChild(el('p','note',d.note));
         if(term && texts[d.id]){ var tx=texts[d.id], nb=0, tot=0; for(var pg=0;pg<tx.n.length;pg++){ var ix=tx.n[pg].indexOf(nt); if(ix<0) continue; tot++; if(nb>=5) continue; nb++; (function(pn,ix2){ var b=el('button','hit',(isImg(d)?'Texte lu sur l\u2019image':'p. '+(pn+1))+' : …'+tx.p[pn].slice(Math.max(0,ix2-40),ix2+nt.length+60).replace(/\s+/g,' ')+'…'); b.type='button'; b.onclick=function(){ openFile(d,isImg(d)?0:pn+1,term); }; li.appendChild(b); })(pg,ix); } if(tot>5) li.appendChild(el('p','note','Le mot apparait sur '+tot+' pages. Les 5 premières sont listées.')); }
         ul.appendChild(li);
