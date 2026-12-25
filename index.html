@@ -116,6 +116,7 @@ button:active{transform:translateY(3px);box-shadow:inset 0 3px 6px rgba(0,0,0,.2
   <p class="devise">L’avenir appartient à ceux qui se réveillent tôt.</p>
 
   <div class="actions">
+    <button class="big" type="button" id="btnResume" hidden></button>
     <button class="primary big" type="button" id="btnAdd">+ Ajouter un document</button>
     <button class="big" type="button" id="btnSearch">Rechercher</button>
     <button class="big" type="button" id="btnList">Liste des documents</button>
@@ -580,6 +581,14 @@ else if (typeof exports === 'object')
   var viewUrls=[];
   function recUrl(rec){ var u=URL.createObjectURL(recBlob(rec)); viewUrls.push(u); return u; }
   function loadPdfjs(){ return new Promise(function(res,rej){ try{ if(!window.pdfjsLib){ rej(new Error('pdfjs')); return; } if(!window.__pw){ window.__pw=URL.createObjectURL(new Blob([document.getElementById('pdfworker').textContent],{type:'text/javascript'})); } window.pdfjsLib.GlobalWorkerOptions.workerSrc=window.__pw; res(window.pdfjsLib); }catch(e){ rej(e); } }); }
+  function lastRead(){ try{ return JSON.parse(localStorage.getItem('pc-reprise'))||null; }catch(e){ return null; } }
+  function keepRead(id,page){ try{ localStorage.setItem('pc-reprise',JSON.stringify({id:id,page:page})); }catch(e){} showResume(); }
+  function showResume(){
+    var b=document.getElementById('btnResume'), r=lastRead(), d=r&&docs.filter(function(x){ return x.id===r.id; })[0];
+    b.hidden=!d; if(!d) return;
+    b.textContent='▶ Reprendre : '+d.title+' (page '+r.page+')';
+    b.onclick=function(){ openFile(d,r.page); };
+  }
   function showPdf(rec,body,page,term,docId){
     body.textContent='Chargement du PDF\u2026';
     var nt=term?norm(term.trim().toLowerCase()):'', lib=null;
@@ -611,6 +620,12 @@ else if (typeof exports === 'object')
         window.addEventListener('resize',resize);
         for(var k=1;k<=n;k++){ var h=el('div','pg'); h.setAttribute('data-n',k); h.style.aspectRatio=v1.width+' / '+v1.height; wrap.appendChild(h); holders.push(h); io.observe(h); }
         if(page>=1 && page<=n) holders[page-1].scrollIntoView({block:'start'});
+        var cur=page>=1&&page<=n?page:1, timer=0; keepRead(docId,cur);
+        body.addEventListener('scroll',function(){ clearTimeout(timer); timer=setTimeout(function(){
+          if(!wrap.isConnected) return;
+          var mid=body.getBoundingClientRect().top+body.clientHeight/3;
+          for(var i=0;i<holders.length;i++){ if(holders[i].getBoundingClientRect().bottom>mid){ if(cur!==i+1){ cur=i+1; keepRead(docId,cur); } break; } }
+        },250); });
         if(pdf.numPages>n) wrap.appendChild(el('p','note','Seules les '+n+' premi\u00e8res pages sont affich\u00e9es.'));
       });
     }).catch(function(){ body.textContent='Impossible d\u2019afficher ce PDF ici.'; });
@@ -778,7 +793,7 @@ else if (typeof exports === 'object')
     var bar=el('div','vbar'); bar.appendChild(el('strong',null,d.fileName+(page?' (page '+page+')':'')));
     var x=el('button',null,'Fermer'); x.type='button'; x.onclick=closeViewer;
     var readable=isPdfDoc(d)||isImg(d), fb=el('button',null,'Plein écran'); fb.type='button'; fb.onclick=function(){ setFull(v,true); };
-    if(readable) bar.appendChild(fb); if(isPdfDoc(d)){ var ax=el('button',null,'Lire avec Adobe ou autre'); ax.type='button'; ax.onclick=function(){ readWith(d,false); }; bar.appendChild(ax); } bar.appendChild(x); v.appendChild(bar);
+    if(readable) bar.appendChild(fb); if(isPdfDoc(d)){ var ax=el('button',null,'Lire avec Adobe ou autre'); ax.type='button'; ax.onclick=function(){ readWith(d,true); }; bar.appendChild(ax); } bar.appendChild(x); v.appendChild(bar);
     var body=el('div','vbody'); v.appendChild(body); document.body.appendChild(v);
     if(readable && !isPdfDoc(d)) setFull(v,true);
     getFile(d.id).then(function(rec){
@@ -805,6 +820,7 @@ else if (typeof exports === 'object')
   function safeUrl(u){ try{ var x=new URL(u); return (x.protocol==='https:'||x.protocol==='http:')?x.href:''; }catch(e){ return ''; } }
 
   function render(){
+    showResume();
     var CLASSES=['2nd','PS','PL','POSE','TS','TL','TOSE'], KINDS=['Cours','Exercices','Formules','TP','Vidéo','Autre'];
     function cls(d){ return d.classe||'Sans classe'; }
     function byKind(a,b){ var ka=KINDS.indexOf(a.kind), kb=KINDS.indexOf(b.kind); return (ka-kb)||a.title.localeCompare(b.title,'fr'); }
@@ -867,7 +883,7 @@ else if (typeof exports === 'object')
         rv.onclick=function(){ d.revoir=!d.revoir; save(); render(); }; acts.appendChild(rv); acts.appendChild(ed); acts.appendChild(del); top.appendChild(t); top.appendChild(acts); li.appendChild(top);
         li.appendChild(el('div','kind',(d.classe?d.classe+' · ':'')+d.kind+(d.fileName?' (fichier : '+d.fileName+')':'')));
         if(d.fileName){ var ob=el('button','openfile','Ouvrir le fichier'); ob.type='button'; ob.onclick=function(){openFile(d)}; li.appendChild(ob); }
-        if(isPdfDoc(d)){ var av=el('button','openfile','Lire avec Adobe ou autre'); av.type='button'; av.onclick=function(){ readWith(d,false); }; li.appendChild(av); }
+        if(isPdfDoc(d)){ var av=el('button','openfile','Lire avec Adobe ou autre'); av.type='button'; av.onclick=function(){ readWith(d,true); }; li.appendChild(av); }
         if(d.note) li.appendChild(el('p','note',d.note));
         if(term && texts[d.id]){ var tx=texts[d.id], nb=0, tot=0; for(var pg=0;pg<tx.n.length;pg++){ var ix=tx.n[pg].indexOf(nt); if(ix<0) continue; tot++; if(nb>=5) continue; nb++; (function(pn,ix2){ var b=el('button','hit',(isImg(d)?'Texte lu sur l\u2019image':'p. '+(pn+1))+' : …'+tx.p[pn].slice(Math.max(0,ix2-40),ix2+nt.length+60).replace(/\s+/g,' ')+'…'); b.type='button'; b.onclick=function(){ openFile(d,isImg(d)?0:pn+1,term); }; li.appendChild(b); })(pg,ix); } if(tot>5) li.appendChild(el('p','note','Le mot apparait sur '+tot+' pages. Les 5 premières sont listées.')); }
         ul.appendChild(li);
