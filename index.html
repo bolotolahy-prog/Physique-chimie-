@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <title>Mes documents de physique-chimie</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&display=swap">
+<style>.devise{font-family:'Dancing Script',cursive!important;font-size:1.9rem!important;font-weight:700;line-height:1.35;text-align:center;color:#8a5a12!important;margin:14px 0 22px}@media (prefers-color-scheme:dark){.devise{color:#f2c879!important}}</style>
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="claude:search" content="Classeur en ligne pour regrouper ses documents de physique-chimie : cours, exercices, formules, comptes rendus de TP, vidéos et liens, rangés par chapitre. On ajoute un document avec un titre, un chapitre et un lien, un fichier du téléphone ou une note, puis on filtre ou on cherche. Fond en papier quadrillé, sobre, lisible sur téléphone. Comparable à un carnet ou un classeur de révisions.">
@@ -97,48 +99,21 @@ li.doc{background:var(--surface);border:1px solid var(--line);border-radius:10px
 .alert{margin:8px 0;padding:10px 12px;border:2px solid var(--danger);border-radius:10px;color:var(--danger);background:var(--surface);font-weight:600}
 </style>
 <style>
-:root{--bg:#f4f6fc;--grid:#e3e8f5;--ink:#1b2150;--muted:#59607f;--line:#d8ddef;--accent:#4338ca;--hero1:#312e81;--hero2:#0e7490}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1022;--grid:#191c36;--surface:#181b33;--ink:#eceefe;--muted:#a7add0;--line:#2d3157;--accent:#a5b4fc;--accent-ink:#14163a}}
-:root[data-theme="dark"]{--bg:#0e1022;--grid:#191c36;--surface:#181b33;--ink:#eceefe;--muted:#a7add0;--line:#2d3157;--accent:#a5b4fc;--accent-ink:#14163a}
-main{padding-top:14px}
-main>h1{margin:0;padding:26px 20px 8px;border-radius:22px 22px 0 0;background:linear-gradient(120deg,var(--hero1),var(--hero2));background-size:100% 300%;color:#fff;font-size:1.75rem}
-main>.sub{margin:0 0 20px;max-width:none;padding:0 20px 46px;border-radius:0 0 22px 22px;color:#e0e7ff;font-size:.95rem;
- background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='24'%3E%3Cpath d='M0 12Q20-4 40 12T80 12' fill='none' stroke='%23fde68a' stroke-width='2.5'/%3E%3C/svg%3E") left bottom 10px repeat-x,linear-gradient(120deg,var(--hero1),var(--hero2))}
-button{border-radius:12px;font-weight:500;transition:transform .08s}
-button:active{transform:scale(.97)}
-.actions{grid-template-columns:1fr 1fr 1fr;gap:10px}
-.actions .primary{grid-column:1/-1;box-shadow:0 8px 18px -8px var(--accent)}
-.actions .big{font-size:.95rem;border-radius:16px;padding:15px 8px}
-#bsheet .actions{grid-template-columns:1fr}
-.panel,li.doc{border-radius:16px}
-li.doc{border-left:5px solid var(--accent);padding:14px}
-.top{flex-wrap:wrap}
-.title{font-size:1.08rem;flex:1 1 200px}
-.acts{flex-wrap:wrap}
-.del{border-radius:999px}
-.openfile{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:600}
-input,select,textarea{border-radius:12px}
-.sheetbox{border-radius:24px 24px 0 0}
-h2{background:none;border-bottom:4px solid var(--mark)}
-h2.plain{border:0}
-.navbtn{--c:#4f46e5;border:1px solid var(--line);border-top:5px solid var(--c);border-radius:16px;min-height:78px}
-.navbtn:nth-child(6n+2){--c:#0891b2}.navbtn:nth-child(6n+3){--c:#059669}.navbtn:nth-child(6n+4){--c:#d97706}
-.navbtn:nth-child(6n+5){--c:#e11d48}.navbtn:nth-child(6n){--c:#9333ea}
-.navbtn.wide{--c:#f59e0b;min-height:0}
-.navcount{min-width:2em;text-align:center;border-radius:999px;background:var(--bg);font-size:.85rem;padding:2px 8px}
-.extern{display:flex;flex-wrap:wrap;gap:8px}
-.vbar{flex-wrap:wrap}.vbar strong{flex:1 1 100%}
-.extern .openfile{background:var(--surface);color:var(--accent)}
-@media (prefers-reduced-motion:reduce){button{transition:none}}
+.doc .top{flex-wrap:wrap}
+.doc .top .title{flex:1 0 100%;min-width:0;overflow-wrap:anywhere}
+.doc .top .acts{flex-wrap:wrap;gap:8px;margin:6px 0 2px}
+button{border-radius:16px!important;background-image:linear-gradient(180deg,rgba(255,255,255,.35),rgba(255,255,255,0) 50%,rgba(0,0,0,.10))!important;box-shadow:inset 0 2px 1px rgba(255,255,255,.45),inset 0 -3px 4px rgba(0,0,0,.14),0 4px 0 rgba(20,35,70,.22),0 7px 10px rgba(20,35,70,.18)!important;margin-bottom:5px;transition:transform .08s,box-shadow .08s}
+button:active{transform:translateY(3px);box-shadow:inset 0 3px 6px rgba(0,0,0,.25),0 1px 0 rgba(20,35,70,.22)!important}
 </style>
 
 <style>.viewer.full .vbar{display:none}
 .viewer.full .vbody{padding:0}</style>
+<style>.vbar{flex-wrap:wrap}.vbar strong{flex:1 1 100%}</style>
 </head>
 <body>
 <main>
-  <h1>Mes documents de physique-chimie</h1>
-  <p class="sub">Un seul endroit pour retrouver tes cours, exercices, formules et vidéos, rangés par chapitre. Ajoute un lien, un fichier de ton téléphone ou une note.</p>
+  <h1>⚛ Physique-Chimie (PC)</h1>
+  <p class="devise">L’avenir appartient à ceux qui se réveillent tôt.</p>
 
   <div class="actions">
     <button class="primary big" type="button" id="btnAdd">+ Ajouter un document</button>
@@ -803,7 +778,7 @@ else if (typeof exports === 'object')
     var bar=el('div','vbar'); bar.appendChild(el('strong',null,d.fileName+(page?' (page '+page+')':'')));
     var x=el('button',null,'Fermer'); x.type='button'; x.onclick=closeViewer;
     var readable=isPdfDoc(d)||isImg(d), fb=el('button',null,'Plein écran'); fb.type='button'; fb.onclick=function(){ setFull(v,true); };
-    if(readable) bar.appendChild(fb); if(isPdfDoc(d)){ var av=el('button',null,'Lire avec Adobe ou autre'); av.type='button'; av.onclick=function(){ readWith(d,true); }; bar.appendChild(av); } bar.appendChild(x); v.appendChild(bar);
+    if(readable) bar.appendChild(fb); if(isPdfDoc(d)){ var ax=el('button',null,'Lire avec Adobe ou autre'); ax.type='button'; ax.onclick=function(){ readWith(d,false); }; bar.appendChild(ax); } bar.appendChild(x); v.appendChild(bar);
     var body=el('div','vbody'); v.appendChild(body); document.body.appendChild(v);
     if(readable && !isPdfDoc(d)) setFull(v,true);
     getFile(d.id).then(function(rec){
@@ -892,7 +867,7 @@ else if (typeof exports === 'object')
         rv.onclick=function(){ d.revoir=!d.revoir; save(); render(); }; acts.appendChild(rv); acts.appendChild(ed); acts.appendChild(del); top.appendChild(t); top.appendChild(acts); li.appendChild(top);
         li.appendChild(el('div','kind',(d.classe?d.classe+' · ':'')+d.kind+(d.fileName?' (fichier : '+d.fileName+')':'')));
         if(d.fileName){ var ob=el('button','openfile','Ouvrir le fichier'); ob.type='button'; ob.onclick=function(){openFile(d)}; li.appendChild(ob); }
-        if(isPdfDoc(d)){ var ext=el('div','extern'); ext.appendChild(ob); [['Lire avec Adobe ou autre',true],['Télécharger',false]].forEach(function(o){ var b=el('button','openfile',o[0]); b.type='button'; b.onclick=function(){ readWith(d,o[1]); }; ext.appendChild(b); }); li.appendChild(ext); }
+        if(isPdfDoc(d)){ var av=el('button','openfile','Lire avec Adobe ou autre'); av.type='button'; av.onclick=function(){ readWith(d,false); }; li.appendChild(av); }
         if(d.note) li.appendChild(el('p','note',d.note));
         if(term && texts[d.id]){ var tx=texts[d.id], nb=0, tot=0; for(var pg=0;pg<tx.n.length;pg++){ var ix=tx.n[pg].indexOf(nt); if(ix<0) continue; tot++; if(nb>=5) continue; nb++; (function(pn,ix2){ var b=el('button','hit',(isImg(d)?'Texte lu sur l\u2019image':'p. '+(pn+1))+' : …'+tx.p[pn].slice(Math.max(0,ix2-40),ix2+nt.length+60).replace(/\s+/g,' ')+'…'); b.type='button'; b.onclick=function(){ openFile(d,isImg(d)?0:pn+1,term); }; li.appendChild(b); })(pg,ix); } if(tot>5) li.appendChild(el('p','note','Le mot apparait sur '+tot+' pages. Les 5 premières sont listées.')); }
         ul.appendChild(li);
